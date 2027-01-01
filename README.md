@@ -28,6 +28,31 @@ selection is saved in your browser.
 The Flask development server is intended for local development. Do not expose it
 to the public internet.
 
+## Build the Windows desktop app
+
+Build the executable on Windows. In PowerShell, create and activate a build
+environment, install the desktop/build tools, and run the build script:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-build.txt
+.\build_windows.ps1
+```
+
+The single-file app is created at `dist\CEAComLabInventory.exe`. It opens the
+inventory in its own window and runs the web server only on this computer. The
+Microsoft Edge WebView2 Runtime is needed on the target device.
+
+The desktop app stores its database at
+`%LOCALAPPDATA%\CEAComLabInventory\inventoryTable.db`, independently of the EXE.
+The first launch creates it. To move existing inventory, close the app and copy
+`inventoryTable.db` from the old device's same Local AppData folder to the new
+device. Replacing the EXE during an update leaves the database in place; back it
+up before installing an update that changes the database schema.
+Unexpected server errors are logged to
+`%LOCALAPPDATA%\CEAComLabInventory\app.log`.
+
 ## Inventory data
 
 Equipment statuses are stored in `equipment_statuses` and equipment categories

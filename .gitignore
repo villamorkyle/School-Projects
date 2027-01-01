@@ -17,6 +17,12 @@
 mono_crash.*
 
 # Build results
+[Bb]uild/
+[Dd]ist/
+*.spec
+.venv/
+/inventoryTable.db
+/inventoryTable.db-*
 [Dd]ebug/
 [Dd]ebugPublic/
 [Rr]elease/
