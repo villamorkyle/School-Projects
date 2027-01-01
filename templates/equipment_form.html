@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} · ComLab{% endblock %}
+
+{% block content %}
+<section class="form-page">
+    <a class="back-link" href="{{ url_for('dashboard') }}">← Back to inventory</a>
+    <div class="panel form-panel">
+        <div class="panel-heading form-heading">
+            <div>
+                <p class="eyebrow">INVENTORY</p>
+                <h1>{{ title }}</h1>
+                <p class="muted">Enter the equipment details below.</p>
+            </div>
+        </div>
+        <form method="post" class="form-stack equipment-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="name">Equipment name</label>
+            <input id="name" name="name" value="{{ values.name }}" maxlength="200" required autofocus>
+
+            <label for="status">Status</label>
+            <select id="status" name="status" required>
+                <option value="" disabled {% if not values.status %}selected{% endif %}>Choose a status</option>
+                {% for status in statuses %}
+                <option value="{{ status['status_name'] }}" {% if values.status|lower == status['status_name']|lower %}selected{% endif %}>{{ status["status_name"] }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="equipment_type">Equipment type</label>
+            <select id="equipment_type" name="equipment_type" required>
+                <option value="" disabled {% if not values.equipment_type %}selected{% endif %}>Choose a type</option>
+                {% for equipment_type in equipment_types %}
+                <option value="{{ equipment_type['type_name'] }}" {% if values.equipment_type|lower == equipment_type['type_name']|lower %}selected{% endif %}>{{ equipment_type["type_name"] }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="quantity">Quantity</label>
+            <input id="quantity" name="quantity" type="number" min="0" step="1" value="{{ values.quantity }}" required>
+
+            <div class="form-actions">
+                <a class="button button-quiet" href="{{ url_for('dashboard') }}">Cancel</a>
+                <button class="button button-primary" type="submit">{{ button_label }}</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

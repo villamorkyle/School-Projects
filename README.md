@@ -1,2 +1,57 @@
-# tkinter-python-inventory-system
-Inventory System using Python Tkinter SQLite Database
+# Computer Laboratory Inventory Manager
+
+A local Flask web application for managing computer laboratory equipment. It uses
+the existing SQLite database file, `inventoryTable.db`.
+
+## Run locally
+
+From the project directory, create and activate a virtual environment, then install
+the dependencies:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+Start the web application:
+
+```powershell
+python index.py
+```
+
+Open <http://127.0.0.1:5000> in your browser. The app creates the database and
+tables on first run. The default login is `comlab_admin` / `ce@c0mlab`.
+
+The Flask development server is intended for local development. Do not expose it
+to the public internet.
+
+## Inventory data
+
+Equipment statuses are stored in `equipment_statuses` and equipment categories
+in `equipment_type`. Both tables enforce case-insensitive unique names, and the
+add/edit forms load their choices from these tables. Default statuses include
+Available, In Use, For Repair, Under Maintenance, Reserved, and Retired.
+Categories include Computer Components, Computer Peripherals, Laboratory Tools,
+Networking Equipment, and Power and Cables.
+
+Existing inventory is preserved during startup migration. Older equipment without
+a category is assigned `Other / Unclassified`. Deleted records are copied into
+`deleted_equipment` before they are removed from the active `equipment` table;
+the archive uses the same columns as `equipment`.
+
+## Import and export
+
+Use the dashboard buttons to import CSV or Excel (`.xlsx`) files, or export the
+current inventory in either format. Imports use the first row as headers and
+require `Equipment Name`, `Status`, `Equipment Type`, and `Quantity`. The optional
+`Equipment ID` column from an export is ignored; imported records receive new IDs.
+Statuses and equipment types must match the database lookup values. Imports are
+validated as a batch, so an invalid row cancels the entire import. Uploads are
+limited to 5 MB.
+
+## Run tests
+
+```powershell
+python -m unittest discover -s tests
+```

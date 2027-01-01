@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Sign in · CEA ComLab Inventory{% endblock %}
+
+{% block content %}
+<section class="login-card">
+    <div class="login-brand">
+        <img class="brand-mark brand-mark-large" src="{{ url_for('logo_image') }}" alt="">
+        <p class="eyebrow"> CEA COMPUTER LABORATORY</p>
+        <h1>Inventory Manager</h1>
+        <p class="muted">Sign in to manage your equipment.</p>
+    </div>
+    <form method="post" class="form-stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="username">Username</label>
+        <input id="username" name="username" autocomplete="username" required autofocus>
+        <label for="password">Password</label>
+        <div class="password-field">
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+            <button
+                class="password-toggle"
+                type="button"
+                aria-label="Show password"
+                aria-controls="password"
+                aria-pressed="false"
+                data-password-toggle
+            >
+                <svg class="eye-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="12" cy="12" r="2.7" stroke="currentColor" stroke-width="1.7"/>
+                    <path class="eye-slash" d="m4 4 16 16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+        <button class="button button-primary button-wide" type="submit">Sign in</button>
+    </form>
+</section>
+{% endblock %}

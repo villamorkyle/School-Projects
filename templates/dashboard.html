@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory · CEA ComLab{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">OVERVIEW</p>
+        <h1>Equipment inventory</h1>
+        <p class="muted">Track and manage your computer laboratory equipment.</p>
+    </div>
+    <div class="inventory-actions">
+        <a class="button button-secondary" href="{{ url_for('import_equipment') }}">Import</a>
+        <a class="button button-secondary" href="{{ url_for('export_equipment_csv') }}">Export CSV</a>
+        <a class="button button-secondary" href="{{ url_for('export_equipment_excel') }}">Export Excel</a>
+        <a class="button button-primary" href="{{ url_for('add_equipment') }}">＋ Add equipment</a>
+    </div>
+</section>
+
+<section class="stats-grid" aria-label="Inventory summary">
+    <article class="stat-card">
+        <span class="stat-icon">▤</span>
+        <div>
+            <p class="stat-label">Equipment records</p>
+            <p class="stat-value">{{ total_equipment }}</p>
+        </div>
+    </article>
+    <article class="stat-card">
+        <span class="stat-icon stat-icon-green">▦</span>
+        <div>
+            <p class="stat-label">Total units</p>
+            <p class="stat-value">{{ total_units }}</p>
+        </div>
+    </article>
+</section>
+
+<section class="panel">
+    <div class="panel-heading">
+        <div>
+            <h2>Equipment</h2>
+            <p class="muted">Browse, search, update, or remove records.</p>
+        </div>
+        <form class="search-form" method="get" action="{{ url_for('dashboard') }}">
+            <label class="sr-only" for="search">Search by equipment name</label>
+            <input id="search" name="q" value="{{ search_query }}" placeholder="Search equipment...">
+            <button class="button button-secondary" type="submit">Search</button>
+            {% if search_query %}
+            <a class="button button-quiet" href="{{ url_for('dashboard') }}">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Equipment name</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Quantity</th>
+                    <th class="actions-heading">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in equipment %}
+                <tr>
+                    <td class="id-cell">#{{ item["equipment_id"] }}</td>
+                    <td class="name-cell">{{ item["equipment_name"] or "—" }}</td>
+                    <td>{{ item["equipment_type"] or "Other / Unclassified" }}</td>
+                    <td><span class="status-pill">{{ item["equipment_status"] or "Unknown" }}</span></td>
+                    <td>{{ item["equipment_quantity"] or 0 }}</td>
+                    <td>
+                        <div class="row-actions">
+                            <a class="action-link" href="{{ url_for('edit_equipment', equipment_id=item['equipment_id']) }}">Edit</a>
+                            <form method="post" action="{{ url_for('delete_equipment', equipment_id=item['equipment_id']) }}" onsubmit="return confirm('Delete this equipment record?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button class="action-link action-danger" type="submit">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="empty-state">
+                        {% if search_query %}
+                        No equipment matched “{{ search_query }}”.
+                        {% else %}
+                        No equipment has been added yet. Add a record to get started.
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="panel-footer">
+        Showing {{ equipment|length }} record{% if equipment|length != 1 %}s{% endif %}
+        {% if search_query %}matching “{{ search_query }}”{% endif %}
+    </div>
+</section>
+{% endblock %}

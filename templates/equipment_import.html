@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Import equipment · ComLab{% endblock %}
+
+{% block content %}
+<section class="form-page">
+    <a class="back-link" href="{{ url_for('dashboard') }}">← Back to inventory</a>
+    <div class="panel form-panel">
+        <div class="panel-heading form-heading">
+            <div>
+                <p class="eyebrow">INVENTORY</p>
+                <h1>Import equipment</h1>
+                <p class="muted">Upload a CSV or Excel workbook (.xlsx).</p>
+            </div>
+        </div>
+        <div class="import-help">
+            <p>Use these column headers in the first row:</p>
+            <code>Equipment Name, Status, Equipment Type, Quantity</code>
+            <p>Status and equipment type values must match the database options. If any row is invalid, nothing is imported.</p>
+            <p>Blank rows are ignored. The Equipment ID column in an exported file is optional and ignored during import.</p>
+        </div>
+        <form method="post" enctype="multipart/form-data" class="form-stack equipment-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="equipment-file">CSV or Excel file</label>
+            <input id="equipment-file" name="file" type="file" accept=".csv,.xlsx" required>
+            <div class="form-actions">
+                <a class="button button-quiet" href="{{ url_for('dashboard') }}">Cancel</a>
+                <button class="button button-primary" type="submit">Import records</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}
