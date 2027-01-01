@@ -22,6 +22,8 @@ python index.py
 
 Open <http://127.0.0.1:5000> in your browser. The app creates the database and
 tables on first run. The default login is `comlab_admin` / `ce@c0mlab`.
+Use the theme button to switch between mint-green light and dark themes; the
+selection is saved in your browser.
 
 The Flask development server is intended for local development. Do not expose it
 to the public internet.

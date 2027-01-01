@@ -1,15 +1,88 @@
 :root {
     color-scheme: light;
-    --ink: #172338;
-    --muted: #748198;
-    --line: #e7ebf1;
+    --ink: #20352a;
+    --muted: #6c8372;
+    --line: #deebdf;
     --surface: #ffffff;
-    --background: #f5f7fb;
-    --blue: #2864dc;
-    --blue-dark: #1d4fb8;
-    --green: #17815b;
+    --background: #f3f9f2;
+    --accent: #39824a;
+    --accent-hover: #306f3f;
+    --accent-text: #ffffff;
+    --accent-soft: #e7f4d8;
+    --green: #247f59;
+    --green-soft: #e5f5ec;
     --red: #b83a48;
+    --danger-text: #9c2e3b;
+    --danger-bg: #fff1f2;
+    --danger-line: #f5d0d4;
+    --secondary-text: #405847;
+    --surface-alt: #f5faf4;
+    --surface-hover: #edf6ec;
+    --input-background: #ffffff;
+    --input-border: #d4e2d5;
+    --focus: #83b86d;
+    --focus-shadow: 0 0 0 3px rgb(57 130 74 / 14%);
+    --table-line: #edf2eb;
+    --table-head-bg: #f7fbf6;
+    --table-head-text: #718477;
+    --table-hover: #f8fcf6;
+    --status-text: #426249;
+    --status-bg: #eaf4e8;
+    --label-text: #425a47;
+    --import-code-bg: #f0f7ef;
+    --success-text: #176345;
+    --success-bg: #edfaf3;
+    --success-line: #c9efda;
+    --error-text: #9c2e3b;
+    --error-bg: #fff1f2;
+    --error-line: #f5d0d4;
+    --panel-shadow: 0 5px 18px rgb(22 39 71 / 3%);
+    --login-shadow: 0 15px 45px rgb(24 43 77 / 8%);
+    --login-glow: rgb(104 168 78 / 10%);
     font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --ink: #e4f0e5;
+    --muted: #a0b6a4;
+    --line: #314535;
+    --surface: #19271d;
+    --background: #0f1811;
+    --accent: #8bcf62;
+    --accent-hover: #a2df7a;
+    --accent-text: #172219;
+    --accent-soft: #2a3c24;
+    --green: #75c39a;
+    --green-soft: #213a2c;
+    --red: #f08a93;
+    --danger-text: #ffbfc3;
+    --danger-bg: #3b2428;
+    --danger-line: #63363d;
+    --secondary-text: #c2d4c4;
+    --surface-alt: #213027;
+    --surface-hover: #2b3d2e;
+    --input-background: #131f16;
+    --input-border: #415744;
+    --focus: #8bcf62;
+    --focus-shadow: 0 0 0 3px rgb(139 207 98 / 18%);
+    --table-line: #2a3b2e;
+    --table-head-bg: #1e2d22;
+    --table-head-text: #a2b9a5;
+    --table-hover: #1d2c20;
+    --status-text: #c3dec5;
+    --status-bg: #2a3c2b;
+    --label-text: #c5d9c6;
+    --import-code-bg: #203126;
+    --success-text: #b7e5c4;
+    --success-bg: #1d3828;
+    --success-line: #375a40;
+    --error-text: #ffc0c4;
+    --error-bg: #40252a;
+    --error-line: #754148;
+    --panel-shadow: 0 5px 18px rgb(0 0 0 / 20%);
+    --login-shadow: 0 15px 45px rgb(0 0 0 / 30%);
+    --login-glow: rgb(139 207 98 / 8%);
 }
 
 * {
@@ -30,7 +103,8 @@ a {
 }
 
 button,
-input {
+input,
+select {
     font: inherit;
 }
 
@@ -42,6 +116,66 @@ input {
     justify-content: space-between;
     background: var(--surface);
     border-bottom: 1px solid var(--line);
+}
+
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.topbar-actions form {
+    margin: 0;
+}
+
+.theme-toggle {
+    min-height: 38px;
+    padding: 0 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    color: var(--secondary-text);
+    background: var(--surface-alt);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.theme-toggle:hover {
+    background: var(--surface-hover);
+}
+
+.theme-toggle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.theme-icon {
+    width: 16px;
+    height: 16px;
+    flex: none;
+}
+
+.theme-icon-moon {
+    display: none;
+}
+
+:root[data-theme="dark"] .theme-icon-sun {
+    display: none;
+}
+
+:root[data-theme="dark"] .theme-icon-moon {
+    display: block;
+}
+
+.login-theme-toggle {
+    position: fixed;
+    top: 18px;
+    right: clamp(18px, 4vw, 48px);
+    z-index: 1;
 }
 
 .brand {
@@ -108,7 +242,7 @@ h2 {
 
 .eyebrow {
     margin-bottom: 8px;
-    color: var(--blue);
+    color: var(--accent);
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.13em;
@@ -136,27 +270,27 @@ h2 {
 }
 
 .button-primary {
-    color: #fff;
-    background: var(--blue);
+    color: var(--accent-text);
+    background: var(--accent);
 }
 
 .button-primary:hover {
-    background: var(--blue-dark);
+    background: var(--accent-hover);
 }
 
 .button-secondary {
-    color: #34445e;
-    background: #f5f7fa;
+    color: var(--secondary-text);
+    background: var(--surface-alt);
     border-color: var(--line);
 }
 
 .button-secondary:hover,
 .button-quiet:hover {
-    background: #edf1f7;
+    background: var(--surface-hover);
 }
 
 .button-quiet {
-    color: #53627a;
+    color: var(--secondary-text);
     background: transparent;
 }
 
@@ -189,15 +323,15 @@ h2 {
     height: 44px;
     display: grid;
     place-items: center;
-    color: var(--blue);
-    background: #edf3ff;
+    color: var(--accent);
+    background: var(--accent-soft);
     border-radius: 12px;
     font-size: 21px;
 }
 
 .stat-icon-green {
     color: var(--green);
-    background: #e9f7f1;
+    background: var(--green-soft);
 }
 
 .stat-label {
@@ -218,7 +352,7 @@ h2 {
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 12px;
-    box-shadow: 0 5px 18px rgb(22 39 71 / 3%);
+    box-shadow: var(--panel-shadow);
 }
 
 .panel-heading {
@@ -237,16 +371,16 @@ select {
     min-height: 40px;
     padding: 9px 12px;
     color: var(--ink);
-    background: #fff;
-    border: 1px solid #dce2eb;
+    background: var(--input-background);
+    border: 1px solid var(--input-border);
     border-radius: 7px;
     outline: none;
 }
 
 input:focus,
 select:focus {
-    border-color: #7ea3f2;
-    box-shadow: 0 0 0 3px rgb(40 100 220 / 12%);
+    border-color: var(--focus);
+    box-shadow: var(--focus-shadow);
 }
 
 .search-form input {
@@ -269,13 +403,13 @@ table {
 th,
 td {
     padding: 15px 20px;
-    border-bottom: 1px solid #eff1f5;
+    border-bottom: 1px solid var(--table-line);
     font-size: 13px;
 }
 
 th {
-    color: #7a879a;
-    background: #fafbfd;
+    color: var(--table-head-text);
+    background: var(--table-head-bg);
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.06em;
@@ -287,7 +421,7 @@ tbody tr:last-child td {
 }
 
 tbody tr:hover {
-    background: #fbfcfe;
+    background: var(--table-hover);
 }
 
 .id-cell {
@@ -303,8 +437,8 @@ tbody tr:hover {
 .status-pill {
     padding: 5px 9px;
     display: inline-block;
-    color: #42536d;
-    background: #f0f3f8;
+    color: var(--status-text);
+    background: var(--status-bg);
     border-radius: 999px;
     font-size: 11px;
     font-weight: 650;
@@ -327,7 +461,7 @@ tbody tr:hover {
 
 .action-link {
     padding: 0;
-    color: var(--blue);
+    color: var(--accent);
     background: transparent;
     border: 0;
     cursor: pointer;
@@ -381,15 +515,15 @@ tbody tr:hover {
 }
 
 .flash-success {
-    color: #176345;
-    background: #edfaf3;
-    border-color: #c9efda;
+    color: var(--success-text);
+    background: var(--success-bg);
+    border-color: var(--success-line);
 }
 
 .flash-error {
-    color: #9c2e3b;
-    background: #fff1f2;
-    border-color: #f5d0d4;
+    color: var(--error-text);
+    background: var(--error-bg);
+    border-color: var(--error-line);
 }
 
 .form-page {
@@ -400,13 +534,13 @@ tbody tr:hover {
 .back-link {
     margin-bottom: 18px;
     display: inline-block;
-    color: #5d6c82;
+    color: var(--muted);
     font-size: 13px;
     font-weight: 650;
 }
 
 .back-link:hover {
-    color: var(--blue);
+    color: var(--accent);
 }
 
 .form-panel {
@@ -429,7 +563,7 @@ tbody tr:hover {
 
 .import-help {
     padding: 20px 24px 0;
-    color: #53627a;
+    color: var(--secondary-text);
     font-size: 13px;
     line-height: 1.6;
 }
@@ -441,8 +575,8 @@ tbody tr:hover {
 .import-help code {
     padding: 7px 9px;
     display: inline-block;
-    color: #31415b;
-    background: #f3f6fa;
+    color: var(--secondary-text);
+    background: var(--import-code-bg);
     border: 1px solid var(--line);
     border-radius: 6px;
     font-size: 12px;
@@ -450,7 +584,7 @@ tbody tr:hover {
 
 .form-stack label {
     margin-top: 4px;
-    color: #42516a;
+    color: var(--label-text);
     font-size: 13px;
     font-weight: 700;
 }
@@ -478,7 +612,7 @@ tbody tr:hover {
     padding: 7px;
     display: grid;
     place-items: center;
-    color: #68778d;
+    color: var(--muted);
     background: transparent;
     border: 0;
     border-radius: 6px;
@@ -487,12 +621,12 @@ tbody tr:hover {
 }
 
 .password-toggle:hover {
-    color: var(--blue);
-    background: #f0f4fb;
+    color: var(--accent);
+    background: var(--surface-hover);
 }
 
 .password-toggle:focus-visible {
-    outline: 2px solid var(--blue);
+    outline: 2px solid var(--accent);
     outline-offset: 1px;
 }
 
@@ -522,7 +656,7 @@ tbody tr:hover {
     display: grid;
     place-items: center;
     background:
-        radial-gradient(ellipse at 15% 15%, rgb(40 100 220 / 9%), transparent 36%),
+        radial-gradient(ellipse at 15% 15%, var(--login-glow), transparent 36%),
         var(--background);
 }
 
@@ -537,7 +671,7 @@ tbody tr:hover {
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 15px;
-    box-shadow: 0 15px 45px rgb(24 43 77 / 8%);
+    box-shadow: var(--login-shadow);
 }
 
 .login-brand {

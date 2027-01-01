@@ -54,6 +54,7 @@ class InventoryAppTests(unittest.TestCase):
     def test_login_has_accessible_password_visibility_toggle(self):
         response = self.client.get("/login")
         self.assertEqual(response.status_code, 200)
+        self.assertIn(b'data-theme-toggle', response.data)
         self.assertIn(b'data-password-toggle', response.data)
         self.assertIn(b'aria-label="Show password"', response.data)
         self.assertIn(b"app.js", response.data)
@@ -80,6 +81,7 @@ class InventoryAppTests(unittest.TestCase):
         response = self.login()
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Equipment inventory", response.data)
+        self.assertIn(b'data-theme-toggle', response.data)
 
         with self.client.session_transaction() as session:
             token = session["_csrf_token"]
