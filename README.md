@@ -52,6 +52,7 @@ device. Replacing the EXE during an update leaves the database in place; back it
 up before installing an update that changes the database schema.
 Unexpected server errors are logged to
 `%LOCALAPPDATA%\CEAComLabInventory\app.log`.
+Exporting from the desktop app opens a Save dialog for the CSV or Excel file.
 
 ## Inventory data
 

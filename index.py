@@ -24,6 +24,7 @@ from flask import (
     session,
     url_for,
 )
+from werkzeug.exceptions import HTTPException
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -587,6 +588,25 @@ def handle_upload_too_large(_error):
     return render_template("equipment_import.html"), 413
 
 
+@app.errorhandler(HTTPException)
+def handle_http_error(error):
+    return render_template(
+        "error.html",
+        message=error.description,
+        error_code=error.code,
+    ), error.code
+
+
+@app.errorhandler(Exception)
+def handle_unexpected_error(_error):
+    app.logger.exception("Unhandled application error")
+    return render_template(
+        "error.html",
+        message="The action could not be completed. Please try again.",
+        error_code=500,
+    ), 500
+
+
 def get_export_rows():
     return get_db().execute(
         """
@@ -598,45 +618,62 @@ def get_export_rows():
     ).fetchall()
 
 
+def create_export_file(export_format):
+    if export_format == "csv":
+        output = io.StringIO(newline="")
+        writer = csv.writer(output)
+        writer.writerow(
+            ("Equipment ID", "Equipment Name", "Status", "Equipment Type", "Quantity")
+        )
+        for row in get_export_rows():
+            writer.writerow(tuple(row))
+        return (
+            "equipment_inventory.csv",
+            "CSV files (*.csv)",
+            output.getvalue().encode("utf-8-sig"),
+        )
+
+    if export_format == "xlsx":
+        workbook = Workbook(write_only=True)
+        worksheet = workbook.create_sheet("Equipment")
+        worksheet.append(
+            ("Equipment ID", "Equipment Name", "Status", "Equipment Type", "Quantity")
+        )
+        for row in get_export_rows():
+            worksheet.append(tuple(row))
+
+        output = io.BytesIO()
+        workbook.save(output)
+        return (
+            "equipment_inventory.xlsx",
+            "Excel files (*.xlsx)",
+            output.getvalue(),
+        )
+
+    raise ValueError("Unsupported inventory export format.")
+
+
 @app.get("/equipment/export.csv")
 @login_required
 def export_equipment_csv():
-    output = io.StringIO(newline="")
-    writer = csv.writer(output)
-    writer.writerow(
-        ("Equipment ID", "Equipment Name", "Status", "Equipment Type", "Quantity")
-    )
-    for row in get_export_rows():
-        writer.writerow(tuple(row))
-
-    file_data = io.BytesIO(output.getvalue().encode("utf-8-sig"))
+    filename, _file_type, file_data = create_export_file("csv")
     return send_file(
-        file_data,
+        io.BytesIO(file_data),
         mimetype="text/csv",
         as_attachment=True,
-        download_name="equipment_inventory.csv",
+        download_name=filename,
     )
 
 
 @app.get("/equipment/export.xlsx")
 @login_required
 def export_equipment_excel():
-    workbook = Workbook(write_only=True)
-    worksheet = workbook.create_sheet("Equipment")
-    worksheet.append(
-        ("Equipment ID", "Equipment Name", "Status", "Equipment Type", "Quantity")
-    )
-    for row in get_export_rows():
-        worksheet.append(tuple(row))
-
-    output = io.BytesIO()
-    workbook.save(output)
-    output.seek(0)
+    filename, _file_type, file_data = create_export_file("xlsx")
     return send_file(
-        output,
+        io.BytesIO(file_data),
         mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         as_attachment=True,
-        download_name="equipment_inventory.xlsx",
+        download_name=filename,
     )
 
 

@@ -1,3 +1,5 @@
+import base64
+import binascii
 import logging
 import os
 import socket
@@ -15,6 +17,47 @@ from waitress import serve
 APP_NAME = "CEAComLabInventory"
 APP_PORT = 52379
 SERVER_START_TIMEOUT = 15
+
+
+class DesktopApi:
+    EXPORT_DETAILS = {
+        "csv": ("equipment_inventory.csv", "CSV files (*.csv)"),
+        "xlsx": ("equipment_inventory.xlsx", "Excel files (*.xlsx)"),
+    }
+
+    def __init__(self, application):
+        self.application = application
+        self.window = None
+
+    def save_export(self, export_format, encoded_content):
+        try:
+            filename, file_type = self.EXPORT_DETAILS[export_format]
+            content = base64.b64decode(encoded_content, validate=True)
+            selected_paths = self.window.create_file_dialog(
+                webview.FileDialog.SAVE,
+                save_filename=filename,
+                file_types=(file_type,),
+            )
+            if not selected_paths:
+                return {"status": "cancelled"}
+
+            Path(selected_paths[0]).write_bytes(content)
+            return {"status": "success", "filename": filename}
+        except (KeyError, binascii.Error, ValueError):
+            self.application.logger.warning("Invalid desktop export request")
+            return {
+                "status": "error",
+                "message": "Export failed because the file data was invalid.",
+            }
+        except Exception:
+            self.application.logger.exception("Inventory export failed")
+            return {
+                "status": "error",
+                "message": (
+                    "Export failed. Check that the selected location is writable "
+                    "and try again."
+                ),
+            }
 
 
 def get_data_directory():
@@ -107,13 +150,16 @@ def main():
         show_startup_error(str(error))
         return
 
-    webview.create_window(
+    desktop_api = DesktopApi(index.app)
+    window = webview.create_window(
         "CEA Computer Laboratory Inventory",
         app_url,
+        js_api=desktop_api,
         width=1200,
         height=800,
         min_size=(900, 600),
     )
+    desktop_api.window = window
     webview.start(debug=False)
 
 

@@ -1,6 +1,25 @@
 document.addEventListener("DOMContentLoaded", () => {
     const themeButtons = document.querySelectorAll("[data-theme-toggle]");
 
+    const showMessage = (message, category = "error") => {
+        let list = document.querySelector(".flash-list");
+        if (!list) {
+            list = document.createElement("div");
+            list.className = "flash-list";
+            list.setAttribute("aria-live", "polite");
+            document.querySelector("main").prepend(list);
+        }
+
+        const notice = document.createElement("div");
+        notice.className = `flash flash-${category}`;
+        notice.textContent = message;
+        list.append(notice);
+        window.setTimeout(() => {
+            notice.classList.add("is-dismissing");
+            window.setTimeout(() => notice.remove(), 200);
+        }, 2000);
+    };
+
     const applyTheme = (theme) => {
         const isDark = theme === "dark";
         document.documentElement.dataset.theme = isDark ? "dark" : "light";
@@ -29,6 +48,44 @@ document.addEventListener("DOMContentLoaded", () => {
             message.classList.add("is-dismissing");
             window.setTimeout(() => message.remove(), 200);
         }, 2000);
+    });
+
+    document.querySelectorAll("[data-export-format]").forEach((link) => {
+        link.addEventListener("click", async (event) => {
+            const api = window.pywebview && window.pywebview.api;
+            if (!api) {
+                return;
+            }
+
+            event.preventDefault();
+            try {
+                const response = await fetch(link.href, { credentials: "same-origin" });
+                if (!response.ok) {
+                    throw new Error(`Export request failed with status ${response.status}`);
+                }
+
+                const bytes = new Uint8Array(await response.arrayBuffer());
+                let binary = "";
+                const chunkSize = 0x8000;
+                for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+                    binary += String.fromCharCode(
+                        ...bytes.subarray(offset, offset + chunkSize)
+                    );
+                }
+                const result = await api.save_export(
+                    link.dataset.exportFormat,
+                    btoa(binary)
+                );
+                if (result.status === "success") {
+                    showMessage(`${result.filename} was exported.`, "success");
+                } else if (result.status === "error") {
+                    window.alert(result.message);
+                }
+            } catch (error) {
+                console.error("Inventory export failed:", error);
+                window.alert("Export failed. Please try again.");
+            }
+        });
     });
 
     const toggle = document.querySelector("[data-password-toggle]");

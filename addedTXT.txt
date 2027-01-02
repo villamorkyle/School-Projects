@@ -1,0 +1,32 @@
+Commands:
+Make the statuses in adding and in table fetchable from database, so that there will be no duplication statuses. Such as Available, For repair, and/or anything you can add specific to computer laboratory
+Then make database table 'equipment_type' and add it to adding and in the table, data include Computer Components, Computer Peripherals, Laboratory tools, and/or anything you can add specific to computer laboratory.
+Make deleted_equipment table in database where deleted equipment is stored. The columns is the same with equipment table.
+
+//
+After deployment, you can keep making changes, commit them, and push to your connected GitHub branch. Many hosts can automatically rebuild and redeploy after each push. Your inventory data should live on persistent storage, separate from the code, so redeploys don’t erase it.
+
+Before making this app public, prepare a few things in index.py:
+
+✅Don’t use Flask’s development server (python index.py) for a live site. Use a production WSGI server such as Gunicorn on Linux hosting.
+✅Set FLASK_SECRET_KEY as a stable secret in the hosting provider’s environment settings. The current fallback changes when the app restarts.
+✅Secure the admin login first. The app currently seeds comlab_admin / ce@c0mlab and stores passwords as plain text. For a public deployment, replace that with hashed passwords and a safer admin setup.
+✅Keep inventoryTable.db out of Git and configure INVENTORY_DATABASE to point to a persistent disk. SQLite is suitable for a small, single-instance project; for multiple app instances, consider PostgreSQL.
+✅Run database initialization/migrations during deployment. Importing index:app with a production server doesn’t run the initialization guarded by if **name** == "**main**". Back up the database before schema changes.
+
+For routine code updates, push to GitHub and let the host redeploy. For database/schema updates, back up and migrate the persistent database deliberately.
+\\
+
+//
+Yes. The practical approach is to package the Flask app as a Windows desktop launcher: it starts the app locally and opens it in its own window.
+
+Keep the database separate from the EXE. Store it in a writable per-user folder such as:
+
+%LOCALAPPDATA%\CEAComLabInventory\inventoryTable.db
+
+The app can create it on first launch. To move your inventory to another device, close the app and copy that .db file there. Updating the EXE later won’t replace the database. CSV/Excel exports are handy for equipment records; copying the database preserves the full data, including deleted records.
+
+This project isn’t ready for a direct PyInstaller build yet: index.py currently starts Flask with its built-in server, and the database defaults to the project folder. It needs a small launcher that points INVENTORY_DATABASE to the persistent folder, calls the database initializer, starts a local server such as Waitress, and opens a desktop window with PyWebView. The build must also bundle templates/, static/, Flask, and openpyxl.
+
+Once that launcher is in place, build the Windows EXE on Windows with PyInstaller. I’d first test an onedir build, then make a single-file EXE or installer if desired. Would you like me to add the launcher and packaging setup to this project?
+\\

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Error {{ error_code }} · CEA ComLab{% endblock %}
+
+{% block content %}
+<section class="form-page">
+    <p class="eyebrow">REQUEST COULD NOT BE COMPLETED</p>
+    <h1>Error {{ error_code }}</h1>
+    <p class="muted">{{ message }}</p>
+    {% if session.get("admin_id") %}
+    <a class="button button-primary" href="{{ url_for('dashboard') }}">Back to inventory</a>
+    {% else %}
+    <a class="button button-primary" href="{{ url_for('login') }}">Back to sign in</a>
+    {% endif %}
+</section>
+{% endblock %}

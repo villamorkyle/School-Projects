@@ -51,6 +51,19 @@ class InventoryAppTests(unittest.TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertIn("/login", response.headers["Location"])
 
+    def test_unexpected_error_displays_a_generic_actionable_message(self):
+        with self.app.test_request_context("/"):
+            try:
+                raise RuntimeError("private diagnostic detail")
+            except RuntimeError as error:
+                response = self.app.make_response(
+                    self.app.handle_user_exception(error)
+                )
+
+        self.assertEqual(response.status_code, 500)
+        self.assertIn(b"The action could not be completed", response.data)
+        self.assertNotIn(b"private diagnostic detail", response.data)
+
     def test_login_has_accessible_password_visibility_toggle(self):
         response = self.client.get("/login")
         self.assertEqual(response.status_code, 200)
